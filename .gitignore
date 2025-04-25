@@ -1,0 +1,4 @@
+# Create a .gitignore file
+echo "state_handler_test" > .gitignore
+echo "interactive_test" >> .gitignore
+echo "*.o" >> .gitignore

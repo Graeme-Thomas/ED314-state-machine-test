@@ -1,0 +1,668 @@
+void handle_key_press(char key_pressed) {
+	//previousState = currentState; // Store the current state as the previous state
+	//clear oled
+	ssd1306_Fill(Black);
+	switch (currentState) {
+	case STATE_DEFAULT_PAGE:
+		switch (key_pressed) {
+		case '1':
+			previousState = currentState; // Store the current state as the previous state
+			currentState = STATE_DISPLAY_PAGE_1;
+			key_pressed = '\0';
+			break;
+		case '2':
+			previousState = currentState; // Store the current state as the previous state
+			currentState = STATE_DISPLAY_PAGE_2;
+			key_pressed = '\0';
+			break;
+		case '3':
+			previousState = currentState; // Store the current state as the previous state
+			currentState = STATE_DISPLAY_PAGE_3;
+			key_pressed = '\0';
+			break;
+		case '*':
+			previousState = currentState; // Store the current state as the previous state
+			currentState = STATE_MENU_LEVEL_1;
+			key_pressed = '\0';
+			break;
+		case '0':
+			// Stay in DefaultPage
+			currentState = STATE_DEFAULT_PAGE;
+			key_pressed = '\0';
+			break;
+		}
+		key_pressed = '\0';
+		break;
+
+	case STATE_DISPLAY_PAGE_1:
+		switch (key_pressed) {
+		case '0':
+			previousState = currentState; // Store the current state as the previous state
+			currentState = STATE_DEFAULT_PAGE;
+			key_pressed = '\0';
+			break;
+		case '1':
+			previousState = currentState; // Store the current state as the previous state
+			// Stay in DisplayPage1
+			previousState = currentState; // Store the current state as the previous state
+			currentState = STATE_DISPLAY_PAGE_1;
+			key_pressed = '\0';
+			break;
+		case '2':
+			previousState = currentState; // Store the current state as the previous state
+			key_pressed = '\0';
+			currentState = STATE_DISPLAY_PAGE_2;
+			break;
+		case '3':
+			previousState = currentState; // Store the current state as the previous state
+			key_pressed = '\0';
+			currentState = STATE_DISPLAY_PAGE_3;
+			break;
+		case '*':
+			previousState = currentState; // Store the current state as the previous state
+			key_pressed = '\0';
+			currentState = STATE_MENU_LEVEL_1;
+			break;
+
+		}
+		key_pressed = '\0';
+		break;
+
+	case STATE_DISPLAY_PAGE_2:
+		switch (key_pressed) {
+		case '0':
+			previousState = currentState; // Store the current state as the previous state
+			key_pressed = '\0';
+			currentState = STATE_DEFAULT_PAGE;
+			break;
+		case '1':
+			previousState = currentState; // Store the current state as the previous state
+			key_pressed = '\0';
+			currentState = STATE_DISPLAY_PAGE_1;
+			break;
+		case '2':
+			// Stay in DisplayPage2
+			previousState = currentState; // Store the current state as the previous state
+			key_pressed = '\0';
+			currentState = STATE_DISPLAY_PAGE_2;
+			break;
+		case '3':
+			previousState = currentState; // Store the current state as the previous state
+			key_pressed = '\0';
+			currentState = STATE_DISPLAY_PAGE_3;
+			break;
+		case '*':
+			previousState = currentState; // Store the current state as the previous state
+			key_pressed = '\0';
+			currentState = STATE_MENU_LEVEL_1;
+			break;
+
+		}
+		break;
+
+	case STATE_DISPLAY_PAGE_3:
+		switch (key_pressed) {
+		case '0':
+			previousState = currentState; // Store the current state as the previous state
+			key_pressed = '\0';
+			currentState = STATE_DEFAULT_PAGE;
+			break;
+		case '1':
+			previousState = currentState; // Store the current state as the previous state
+			key_pressed = '\0';
+			currentState = STATE_DISPLAY_PAGE_1;
+			break;
+		case '2':
+			previousState = currentState; // Store the current state as the previous state
+			key_pressed = '\0';
+			currentState = STATE_DISPLAY_PAGE_2;
+			break;
+		case '3':
+			// Stay in DisplayPage3
+			previousState = currentState; // Store the current state as the previous state
+			key_pressed = '\0';
+			currentState = STATE_DISPLAY_PAGE_3;
+			break;
+		case '*':
+			previousState = currentState; // Store the current state as the previous state
+			key_pressed = '\0';
+			currentState = STATE_MENU_LEVEL_1;
+			break;
+
+		}
+
+	case STATE_MENU_LEVEL_1:
+		switch (key_pressed) {
+		case '1':
+			currentState = STATE_MENU_LOAD_SWITCH;
+			key_pressed = '\0'; // Reset key_pressed to avoid immediate transition
+			break;
+		case '2':
+			currentState = STATE_MENU_LEVEL_2;
+			key_pressed = '\0';
+			break;
+		case '#':
+			currentState = STATE_DEFAULT_PAGE; // Cancel/Exit Top Menu
+			key_pressed = '\0';
+			break;
+		}
+		key_pressed = '\0';
+		break;
+
+	case STATE_MENU_LOAD_SWITCH:
+		switch (key_pressed) {
+		case '1':
+			previousState = currentState; // Store the current state as the previous state
+			currentState = STATE_LOAD_ON_SELECTED;
+			key_pressed = '\0';
+			break;
+		case '2':
+			previousState = currentState; // Store the current state as the previous state
+			currentState = STATE_LOAD_OFF_SELECTED;
+			key_pressed = '\0';
+			break;
+		case '#':
+
+			currentState = previousState; // Go back to the previous state (MenuLevel1 in this diagram)
+			key_pressed = '\0';
+			break;
+
+		}
+		key_pressed = '\0';
+		break;
+
+	case STATE_LOAD_ON_SELECTED:
+		switch (key_pressed) {
+		case '*':
+			previousState = currentState; // Store the current state as the previous state
+			key_pressed = '\0';
+			// Action: Write PA7 1 (This would be implemented in your main loop or a separate function)
+
+			currentState = STATE_DEFAULT_PAGE; // Transition to DefaultPage after action
+			HAL_GPIO_WritePin(GPIOA, GPIO_PIN_7, GPIO_PIN_SET); // Set PA7 high
+			key_pressed = '\0'; // Reset key_pressed to avoid immediate transition
+			break;
+		case '#':
+			previousState = currentState; // Store the current state as the previous state
+			key_pressed = '\0';
+			currentState = previousState; // Go back to the previous state (MenuLoadSwitch)
+			break;
+		}
+		key_pressed = '\0';
+		break;
+
+	case STATE_LOAD_OFF_SELECTED:
+		switch (key_pressed) {
+		case '*':
+			HAL_GPIO_WritePin(GPIOA, GPIO_PIN_7, GPIO_PIN_RESET); // Set PA7 low
+			// Action: Write PA7 0 (This would be implemented in your main loop or a separate function)
+			currentState = STATE_DEFAULT_PAGE; // Transition to DefaultPage after action
+			previousState = currentState; // Store the current state as the previous state
+			key_pressed = '\0';
+			break;
+		case '#':
+			previousState = currentState; // Store the current state as the previous state
+			key_pressed = '\0';
+			currentState = previousState; // Go back to the previous state (MenuLoadSwitch)
+			break;
+
+		}
+		key_pressed = '\0';
+		break;
+
+	case STATE_MENU_LEVEL_2:
+		switch (key_pressed) {
+		case '1':
+			previousState = currentState; // Store the current state as the previous state
+			key_pressed = '\0';
+			currentState = STATE_MENU_UNIT_COUNT;
+			break;
+		case '2':
+			previousState = currentState; // Store the current state as the previous state
+			key_pressed = '\0';
+			currentState = STATE_MENU_ADD_UNITS_INPUT;
+			break;
+		case '#':
+			previousState = currentState; // Store the current state as the previous state
+			key_pressed = '\0';
+			currentState = previousState; // Go back to the previous state (MenuLevel1)
+			break;
+
+		}
+		key_pressed = '\0';
+		break;
+
+	case STATE_MENU_UNIT_COUNT:
+		// Note: The diagram shows transitions for '0-9' and '#'.
+		// The '0-9' input would typically involve building a string or value.
+		// This state logic here just handles the transitions based on '1', '2', and '#'.
+		// Your main loop would need to handle the digit input and potentially trigger a
+		// transition based on input length or a separate confirm key if needed,
+		// or a '*' key could be used here for confirmation after input.
+		switch (key_pressed) {
+		case '1':
+			previousState = currentState; // Store the current state as the previous state
+			key_pressed = '\0';
+			currentState = STATE_UNIT_COUNT_ON_CONFIRM;
+			break;
+		case '2':
+			previousState = currentState; // Store the current state as the previous state
+			key_pressed = '\0';
+			currentState = STATE_UNIT_COUNT_OFF_CONFIRM;
+			break;
+		case '#':
+			previousState = currentState; // Store the current state as the previous state
+			key_pressed = '\0';
+			currentState = STATE_MENU_LEVEL_2; // Go back to MenuLevel2
+			break;
+		case '0':
+		case '3':
+		case '4':
+		case '5':
+		case '6':
+		case '7':
+		case '8':
+		case '9':
+			// Handle digit input - stay in MenuUnitCount
+			previousState = currentState; // Store the current state as the previous state
+			key_pressed = '\0';
+			currentState = STATE_MENU_UNIT_COUNT;
+			break;
+
+		}
+		key_pressed = '\0';
+		break;
+
+	case STATE_UNIT_COUNT_ON_CONFIRM:
+		switch (key_pressed) {
+		case '*':
+			// Action: Confirm Unit Count On (Implement in main loop or function)
+			previousState = currentState; // Store the current state as the previous state
+			key_pressed = '\0';
+			currentState = STATE_DEFAULT_PAGE; // Transition to DefaultPage after action
+			break;
+		case '#':
+			previousState = currentState; // Store the current state as the previous state
+			key_pressed = '\0';
+			currentState = previousState; // Go back to MenuUnitCount
+			break;
+
+		}
+		key_pressed = '\0';
+		break;
+
+	case STATE_UNIT_COUNT_OFF_CONFIRM:
+		switch (key_pressed) {
+		case '#':
+			previousState = currentState; // Store the current state as the previous state
+			key_pressed = '\0';
+			currentState = previousState; // Go back to MenuUnitCount
+			break;
+
+		}
+		key_pressed = '\0';
+		break;
+
+	case STATE_MENU_ADD_UNITS_INPUT:
+		if (key_pressed >= '0' && key_pressed <= '9') {
+			// Append the digit to the units input buffer
+			if (units_input_index < sizeof(units_input_buffer) - 1) {
+				units_input_buffer[units_input_index++] = key_pressed;
+				units_input_buffer[units_input_index] = '\0'; // Null-terminate
+				previousState = currentState; // Store the current state as the previous state
+				key_pressed = '\0';
+			}
+		} else if (key_pressed == '*') {
+			// Confirm the addition of units
+			int units_to_add = atoi(units_input_buffer);
+			unitsleft += units_to_add; // Add units to the total
+			memset(units_input_buffer, 0, sizeof(units_input_buffer)); // Clear buffer
+			units_input_index = 0;
+			previousState = currentState; // Store the current state as the previous state
+			key_pressed = '\0';
+			currentState = STATE_DEFAULT_PAGE; // Return to Default Page
+		} else if (key_pressed == '#') {
+			// Cancel and return to the previous state
+			memset(units_input_buffer, 0, sizeof(units_input_buffer)); // Clear buffer
+			units_input_index = 0;
+			previousState = currentState; // Store the current state as the previous state
+			key_pressed = '\0';
+			currentState = previousState;
+		}
+		key_pressed = '\0';
+		break;
+
+	}
+}
+
+State_t get_current_state(void) {
+	return currentState;
+}
+
+State_t get_previous_state(void) {
+	return previousState;
+}
+
+void oled_default_page(void) {
+	// Code to update display for Default Page
+	snprintf((char*) apparent_str, sizeof(apparent_str), "Apparent:   %04dVA\n",
+			(int) apparent_power);
+	//sprintf(energy_str_oled, "Energy/d: %dWh", (int)energypday);
+	sprintf(units_str, "Units: %03.3fkWh", unitsleft);
+	ssd1306_SetCursor(0, 0);
+	ssd1306_WriteString(apparent_str, Font_7x10, White);
+	ssd1306_SetCursor(0, 10);
+	ssd1306_WriteString(energy_str, Font_7x10, White);
+	ssd1306_SetCursor(0, 20);
+	ssd1306_WriteString(units_str, Font_7x10, White);
+	ssd1306_UpdateScreen();
+}
+
+void oled_display_page_1(void) {
+	/*Display:
+	 * Voltage: xxx.xV
+	 Current: xxxxxmA
+	 Phase: x.xxxRad*/
+	snprintf((char*) voltage_str, sizeof(voltage_str), "Voltage:    %05.1fV\n",
+			calculated_vrms); // Use calculated_vrms
+	snprintf((char*) current_str, sizeof(current_str), "Current:   %05dmA\n",
+			(int) (calculated_irms));
+	if (calculated_phase < 0) {
+		snprintf((char*) phase_str, sizeof(phase_str), "Phase:   %.3fRad\n",
+				calculated_phase);
+	} else {
+		snprintf((char*) phase_str, sizeof(phase_str), "Phase:    %.3fRad\n",
+				calculated_phase);
+	}
+	ssd1306_SetCursor(0, 0);
+	ssd1306_WriteString(voltage_str, Font_7x10, White);
+	ssd1306_SetCursor(0, 10);
+	ssd1306_WriteString(current_str, Font_7x10, White);
+	ssd1306_SetCursor(0, 20);
+	ssd1306_WriteString(phase_str, Font_7x10, White);
+	ssd1306_UpdateScreen();
+
+}
+void oled_display_page_2(void) {
+	/* Display:
+	 Real: xxxxW
+	 Reactive: xxxxVAR
+	 PowerFact: x.xxx
+	 * */
+	if (real_power >= 0) {
+		sprintf(real_str, "Real:       %04dW", (int) real_power);
+	} else {
+		sprintf(real_str, "Real:       %04dW", -(int) real_power);
+	}
+	if (reactive_power >= 0) {
+		sprintf(reactive_str, "Reactive:  %04dVAR", (int) reactive_power);
+	} else {
+		sprintf(reactive_str, "Reactive: %04dVAR", (int) reactive_power);
+	}
+
+	if (power_factor < 0) {
+		sprintf(powerfac_str, "PowerFact:  %01.3f", power_factor);
+	} else {
+		sprintf(powerfac_str, "PowerFact:   %01.3f", power_factor);
+	}
+	ssd1306_SetCursor(0, 0);
+	ssd1306_WriteString(real_str, Font_7x10, White);
+	ssd1306_SetCursor(0, 10);
+	ssd1306_WriteString(reactive_str, Font_7x10, White);
+	ssd1306_SetCursor(0, 20);
+	ssd1306_WriteString(powerfac_str, Font_7x10, White);
+	ssd1306_UpdateScreen();
+}
+void oled_display_page_3(void) {
+	/*Display:
+	 HH:MM:SS YY/MM/DD
+	 Max power: xxxxW
+	 Min Units: xxxkWh
+	 * */
+	//HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_7);
+	HAL_RTC_GetTime(&hrtc, &gTime, RTC_FORMAT_BIN);
+	HAL_RTC_GetDate(&hrtc, &gDate, RTC_FORMAT_BIN);
+	sprintf(time_date_str, "%02d:%02d:%02d  %02d/%02d/%02d", gTime.Hours,
+			gTime.Minutes, gTime.Seconds, gDate.Year, gDate.Month, gDate.Date);
+	sprintf(maxpower_str, "Max power:   %04dW", maxpower);
+	sprintf(units_str, "Min Units: %.3fkWh", 1.0f);
+	ssd1306_SetCursor(0, 0);
+	ssd1306_WriteString(time_date_str, Font_7x10, White);
+	ssd1306_SetCursor(0, 10);
+	ssd1306_WriteString(maxpower_str, Font_7x10, White);
+	ssd1306_SetCursor(0, 20);
+	ssd1306_WriteString(units_str, Font_7x10, White);
+	ssd1306_UpdateScreen();
+}
+void oled_menu_level_1(void) {
+	/*Menu(Lv1 1):
+	 1: Load On/Off
+	 2: manage Units*/
+	ssd1306_SetCursor(0, 0);
+	ssd1306_WriteString("Menu(Lv1 1):", Font_7x10, White);
+	ssd1306_SetCursor(0, 10);
+	ssd1306_WriteString("1: Load On/Off", Font_7x10, White);
+	ssd1306_SetCursor(0, 20);
+	ssd1306_WriteString("2: manage Units", Font_7x10, White);
+	ssd1306_UpdateScreen();
+}
+void oled_menu_level_2(void) {
+	// Code to update display for Menu Level 2
+	ssd1306_SetCursor(0, 0);
+	ssd1306_WriteString("Menu(Lv1 2):", Font_7x10, White);
+	ssd1306_SetCursor(0, 10);
+	ssd1306_WriteString("1: Count On/Off", Font_7x10, White);
+	ssd1306_SetCursor(0, 20);
+	ssd1306_WriteString("2: Add Units", Font_7x10, White);
+	ssd1306_UpdateScreen();
+}
+void oled_menu_load_switch(void) {
+	/*Load on/off
+	 1=ON 2=OFF
+	 ‘*’ to confirm*/
+	ssd1306_SetCursor(0, 0);
+	ssd1306_WriteString("Load on/off", Font_7x10, White);
+	ssd1306_SetCursor(0, 10);
+	ssd1306_WriteString("1=ON 2=OFF", Font_7x10, White);
+	ssd1306_SetCursor(0, 20);
+	ssd1306_WriteString("‘*’ to confirm", Font_7x10, White);
+	ssd1306_UpdateScreen();
+}
+void oled_load_on_selected(void) {
+	/*Display:
+	 * Load on/off
+	 1=ON# 2=OFF
+	 ‘*’ to confirm*/
+	ssd1306_SetCursor(0, 0);
+	ssd1306_WriteString("Load on/off", Font_7x10, White);
+	ssd1306_SetCursor(0, 10);
+	ssd1306_WriteString("1=ON# 2=OFF", Font_7x10, White);
+	ssd1306_SetCursor(0, 20);
+	ssd1306_WriteString("‘*’ to confirm", Font_7x10, White);
+	ssd1306_UpdateScreen();
+	if (key_pressed == '*' && unitsleft > 0) {
+		// Action: Write PA7 1
+		HAL_GPIO_WritePin(GPIOA, GPIO_PIN_7, GPIO_PIN_SET);
+		previousState = STATE_LOAD_ON_SELECTED;
+		currentState = STATE_DEFAULT_PAGE;
+	} else if (key_pressed == '1') {
+		// Action: Write PA7 1
+		HAL_GPIO_WritePin(GPIOA, GPIO_PIN_7, GPIO_PIN_SET);
+		key_pressed = '\0'; // Reset key_pressed to avoid immediate transition
+		previousState = STATE_LOAD_ON_SELECTED;
+		currentState = STATE_DEFAULT_PAGE;
+	} else if (key_pressed == '2') {
+		// Action: Write PA7 0
+		key_pressed = '\0'; // Reset key_pressed to avoid immediate transition
+		HAL_GPIO_WritePin(GPIOA, GPIO_PIN_7, GPIO_PIN_RESET);
+		previousState = STATE_LOAD_ON_SELECTED;
+		currentState = STATE_DEFAULT_PAGE;
+	} else if (key_pressed == '#') {
+		key_pressed = '\0'; // Reset key_pressed to avoid immediate transition
+		currentState = previousState;
+	}
+}
+void oled_load_off_selected(void) {
+	/*/*Display:
+	 * Load on/off
+	 1=ON 2=OFF#
+	 ‘*’ to confirm*/
+	ssd1306_SetCursor(0, 0);
+	ssd1306_WriteString("Load on/off", Font_7x10, White);
+	ssd1306_SetCursor(0, 10);
+	ssd1306_WriteString("1=ON 2=OFF#", Font_7x10, White);
+	ssd1306_SetCursor(0, 20);
+	ssd1306_WriteString("‘*’ to confirm", Font_7x10, White);
+	ssd1306_UpdateScreen();
+	// If the key that triggered this was '*', perform the action:
+	if (key_pressed == '*') {
+		// Action: Write PA7 0
+		HAL_GPIO_WritePin(GPIOA, GPIO_PIN_7, GPIO_PIN_RESET);
+	} else if (key_pressed == '#') { //cancel action
+		currentState = previousState;
+	}
+}
+void oled_menu_unit_count(void) {
+	/*display Menu(Lv1 2):
+	 1: Count On/Off
+	 2: Add Units Units*/
+	ssd1306_SetCursor(0, 0);
+	ssd1306_WriteString("Unit Count on/off", Font_7x10, White);
+	ssd1306_SetCursor(0, 10);
+	ssd1306_WriteString("1=ON 2=OFF", Font_7x10, White);
+	ssd1306_SetCursor(0, 20);
+	ssd1306_WriteString("‘*’ to confirm", Font_7x10, White);
+	ssd1306_UpdateScreen();
+
+}
+void oled_unit_count_on_confirm(void) {
+	// Code to update display for Unit Count On Confirm
+	/*display:
+	 * Unit Count on/off
+	 1=ON# 2=OFF
+	 ‘*’ to confirm*/
+	ssd1306_SetCursor(0, 0);
+	ssd1306_WriteString("Unit Count on/off", Font_7x10, White);
+	ssd1306_SetCursor(0, 10);
+	ssd1306_WriteString("1=ON# 2=OFF", Font_7x10, White);
+	ssd1306_SetCursor(0, 20);
+	ssd1306_WriteString("‘*’ to confirm", Font_7x10, White);
+	ssd1306_UpdateScreen();
+	if (key_pressed == '*') {
+		// Action: Confirm Unit Count On
+		// Process the collected unit count value
+	}
+}
+void oled_unit_count_off_confirm(void) {
+	// Code to update display for Unit Count Off Confirm
+	/* display:
+	 * Unit Count on/off
+	 1=ON 2=OFF#
+	 ‘*’ to confirm*/
+
+	ssd1306_SetCursor(0, 0);
+	ssd1306_WriteString("Unit Count on/off", Font_7x10, White);
+	ssd1306_SetCursor(0, 10);
+	ssd1306_WriteString("1=ON 2=OFF#", Font_7x10, White);
+	ssd1306_SetCursor(0, 20);
+	ssd1306_WriteString("‘*’ to confirm", Font_7x10, White);
+	ssd1306_UpdateScreen();
+	if (key_pressed == '*') {
+		// Action: Confirm Unit Count Off
+		// Process the collected unit count value
+	}
+}
+void oled_menu_add_units_input(void) {
+	char display_buffer[50]; // Increase the size to safely hold the formatted string
+	snprintf(display_buffer, sizeof(display_buffer), "Units to add: %.31s",
+			units_input_buffer);
+	ssd1306_SetCursor(0, 0);
+	ssd1306_WriteString("Add Units", Font_7x10, White);
+	ssd1306_SetCursor(0, 10);
+	ssd1306_WriteString(display_buffer, Font_7x10, White);
+	ssd1306_SetCursor(0, 20);
+	ssd1306_WriteString("Press '*' to add", Font_7x10, White);
+	ssd1306_UpdateScreen();
+}
+int main(void) {
+
+
+    while(1){
+if ((HAL_GetTick() - last_update_tick) > 150) {
+			handle_key_press(key_pressed); // Process the key press with the state machine=
+			switch (get_current_state()) {
+			case STATE_DEFAULT_PAGE:
+				oled_default_page();
+				last_update_tick = HAL_GetTick();
+				break;
+				break;
+			case STATE_DISPLAY_PAGE_1:
+				oled_display_page_1();
+				last_update_tick = HAL_GetTick();
+				break;
+			case STATE_DISPLAY_PAGE_2:
+				oled_display_page_2();
+				last_update_tick = HAL_GetTick();
+				break;
+			case STATE_DISPLAY_PAGE_3:
+				oled_display_page_3();
+				last_update_tick = HAL_GetTick();
+				break;
+			case STATE_MENU_LEVEL_1:
+				oled_menu_level_1();
+				last_update_tick = HAL_GetTick();
+				break;
+			case STATE_MENU_LOAD_SWITCH:
+				oled_menu_load_switch();
+				key_pressed = '\0';
+				last_update_tick = HAL_GetTick();
+				break;
+			case STATE_LOAD_ON_SELECTED:
+				oled_load_on_selected();
+				key_pressed = '\0';
+				last_update_tick = HAL_GetTick();
+
+				break;
+			case STATE_LOAD_OFF_SELECTED:
+				oled_load_off_selected();
+				key_pressed = '\0';
+				last_update_tick = HAL_GetTick();
+				break;
+			case STATE_MENU_LEVEL_2:
+				oled_menu_level_2();
+				key_pressed = '\0';
+				last_update_tick = HAL_GetTick();
+				break;
+			case STATE_MENU_UNIT_COUNT:
+				last_update_tick = HAL_GetTick();
+				break;
+			case STATE_UNIT_COUNT_ON_CONFIRM:
+				oled_unit_count_on_confirm();
+				key_pressed = '\0';
+				last_update_tick = HAL_GetTick();
+				break;
+			case STATE_UNIT_COUNT_OFF_CONFIRM:
+
+				oled_unit_count_off_confirm();
+				key_pressed = '\0';
+				last_update_tick = HAL_GetTick();
+				break;
+			case STATE_MENU_ADD_UNITS_INPUT:
+				/*display:
+				 Units to add:
+				 0 (Note: The screen is awaiting units input xxx)
+				 Press ‘*’ to add*/
+
+				if (key_pressed == '*') {
+					// Action: Add Units/Confirm
+					// Process the collected add units value
+				} else if (0) {		    //if key is 0..9 type digit on to screen
+
+				}
+				last_update_tick = HAL_GetTick();
+
+				break;
+			}
+    }
+}
+}
