@@ -1,4 +1,13 @@
-# Create a .gitignore file
-echo "state_handler_test" > .gitignore
-echo "interactive_test" >> .gitignore
-echo "*.o" >> .gitignore
+# Compiled binaries
+state_handler_test
+interactive_test
+
+# Object files
+*.o
+
+# Editor files
+*.swp
+*~
+
+# Build directories
+/build/
